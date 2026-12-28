@@ -1,0 +1,8 @@
+2026-12-28 — local tests repeated before integration
+Static checks passed: 16 HTML pages, internal paths, anchors, metadata, IDs, input labels
+Viewport 320px: 16 pages, no horizontal overflow
+Viewport 390px: 16 pages, no horizontal overflow
+Viewport 768px: 16 pages, no horizontal overflow
+Viewport 1440px: 16 pages, no horizontal overflow
+Calculator: default, zero, negative, empty, maximum and fractional validation; keyboard skip link; no uncaught JS errors
+All 19 static website Git blob SHAs match the local release candidate.
