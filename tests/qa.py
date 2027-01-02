@@ -105,6 +105,35 @@ try:
         assert page.locator(".result").get_attribute("aria-live") == "polite"
         load(root / "contact/index.html")
         assert page.get_by_role("link", name="contact@opsvelto.com").get_attribute("href") == "mailto:contact@opsvelto.com"
+        load(root / "margin-check-demo/index.html")
+        assert page.locator("#margin-before").inner_text() == "40.00%"
+        assert page.locator("#margin-after").inner_text() == "25.00%"
+        assert page.locator("#margin-floor").inner_text() == "21.43"
+        assert "Below target" in page.locator("#margin-status").inner_text()
+        page.locator("#margin-target").fill("46")
+        assert page.locator("#margin-floor").inner_text() == "27.78"
+        for invalid in ["", "0", "-1", "1e2", "1.001", "100000000"]:
+            page.locator("#margin-price").fill(invalid)
+            assert page.locator("#margin-floor").inner_text() == "—", invalid
+        page.locator("#margin-price").fill("10")
+        page.locator("#margin-old").fill("6")
+        page.locator("#margin-new").fill("7")
+        page.locator("#margin-target").fill("30")
+        assert page.locator("#margin-floor").inner_text() == "10.00"
+        assert "Meets target" in page.locator("#margin-status").inner_text()
+        page.locator("#margin-target").fill("30.01")
+        assert page.locator("#margin-floor").inner_text() == "10.01"
+        assert "Below target" in page.locator("#margin-status").inner_text()
+        page.locator("#margin-target").fill("100")
+        assert page.locator("#margin-floor").inner_text() == "—"
+        load(root / "free-margin-check/index.html")
+        link = page.get_by_role("link", name="Download free PDF (111 KB)")
+        assert link.get_attribute("download") == "Free-Margin-Check.pdf"
+        pdf_response = page.request.get(origin + link.get_attribute("href"))
+        assert pdf_response.ok and pdf_response.body().startswith(b"%PDF-")
+        assert len(pdf_response.body()) == 113266
+        load(root / "products/supplier-price-check/index.html")
+        assert page.get_by_text("Coming soon — not yet available for purchase.").is_visible()
         browser.close()
 finally:
     server.shutdown()
